@@ -1,68 +1,63 @@
-# Loan-Approval-Prediction-using-Convolutional-Neural-Network-CNN
+<h1 align="center">🏦 Loan Approval Prediction</h1>
 
-## Project Overview
-This project aims to predict loan approval status based on applicant data using a Convolutional Neural Network (CNN) model. The goal is to develop a reliable machine learning model capable of accurately forecasting loan approval status, assisting financial institutions in assessing potential risk.
+<p align="center">Applicant details in, approve or reject out. A 1D CNN on tabular credit data, writing <code>predictions.csv</code>.</p>
 
-## Dataset
-This project uses a dataset containing loan applicant information, divided into training and test sets:
-
-- **Training set:** Contains applicant information and loan approval status labels (loan_status).
-
-- **Test set:** Contains similar information without the loan_status column, used for making predictions.
-
-Each entry includes features like:
-
-- Personal Details (e.g., person_home_ownership, cb_person_default_on_file)
-- Loan Details (e.g., loan_intent, loan_grade)
-- Financial Information (e.g., income, debt, credit score)
-
-## Data Preprocessing
-
-- **Handle Missing Values:** Missing values in categorical and numerical columns are filled with the mode and mean, respectively.
-- **Encoding Categorical Variables:** Encode categorical features using numerical mappings to make them compatible with the neural network.
-- **Standardization:** Scale numerical features using StandardScaler to improve model performance and convergence.
-- **Reshape Data:** Reshape the input data to be compatible with the CNN model.
-
-## Model Architecture
-The Convolutional Neural Network (CNN) used in this project has the following architecture:
-
-- **Input Layer:** Reshaped features
-- **Conv1D Layers:** Convolutional layers to extract meaningful patterns
-- **Dropout Layers:** Regularization to prevent overfitting
-- **Dense Layers:** Fully connected layers for classification
-
-## Training and Evaluation
-The model is trained on the training dataset with the following parameters:
-
-- **Optimizer:** Adam
-- **Loss Function:** Binary Crossentropy
-- **Metrics:** Area Under the Curve (AUC), Accuracy
-
-## Prediction
-The model predicts loan approval status on the test dataset, and the results are saved as a binary outcome (1 for approval, 0 for rejection) in predictions.csv.
+<p align="center">
+  <img src="https://img.shields.io/badge/model-Conv1D%20CNN-ff6f00" alt="CNN">
+  <img src="https://img.shields.io/badge/accuracy-95.1%25%20(val)-brightgreen" alt="Accuracy">
+  <img src="https://img.shields.io/badge/AUC-0.94%20(val)-blue" alt="AUC">
+</p>
 
 ## Results
-Key performance metrics of the model:
 
-- Accuracy: 94.91%
-- AUC: 93.37%
+Epoch 20 of 20, from the notebook output:
 
-For a visual representation, actual vs. predicted values are plotted to compare model performance.
+| | Accuracy | AUC |
+|---|---|---|
+| Training | 94.91 % | 0.934 |
+| **Validation (10 % hold-out)** | **95.11 %** | **0.940** |
 
-![image](https://github.com/user-attachments/assets/948dee11-fe31-47b3-9288-ff2f949d125f)
+Test-set predictions are written to `predictions.csv` (`id, loan_status`). The test file has no labels, so it can't be scored here.
 
-## Conclusion
-In this project, we developed a CNN-based model to predict loan approval status using historical applicant data. By preprocessing the dataset and transforming categorical variables into numeric format, we ensured compatibility with the CNN model, which allowed us to capture complex patterns within the data. Our approach demonstrated that deep learning, particularly CNN, can be an effective method for financial risk prediction when applied to tabular data with appropriate feature engineering and model architecture.
+## How it works
 
-Key findings and achievements include:
+```mermaid
+flowchart LR
+    T["train / test CSV"] --> M["Fill gaps<br/>mode · mean"]
+    M --> E["Encode categoricals<br/>home ownership · intent · grade · default"]
+    E --> S["StandardScaler"]
+    S --> C["Conv1D 64 → Dropout → Conv1D 32<br/>→ Dense 64 → sigmoid"]
+    C --> P["predictions.csv"]
+```
 
-- **Improved Accuracy and AUC:** The model achieved significant predictive performance, reflecting its ability to discern the underlying patterns associated with loan approvals.
-- **Reliable Predictions on New Data:** The model generalizes well to new, unseen test data, showcasing its robustness for future deployment or further development in production settings.
+| Feature group | Examples |
+|---|---|
+| Personal | `person_home_ownership`, income |
+| Loan | `loan_intent`, `loan_grade`, amount |
+| Credit history | `cb_person_default_on_file` |
 
-## Future Enhancements
-Possible improvements and additional steps:
+## Run it
 
-- Experiment with other neural network architectures (e.g., LSTM, GRU).
-- Perform feature selection to reduce model complexity and improve interpretability.
-- Include cross-validation to better estimate model performance.
+```bash
+pip install numpy pandas scikit-learn matplotlib tensorflow
+jupyter notebook main.ipynb
+```
 
+Point the two `read_csv` calls at your train and test CSVs, and change the output path.
+
+## Status & known issues
+
+| Issue | Effect |
+|---|---|
+| The "actual vs predicted" plot is drawn from `np.random` placeholder data (labelled stock prices) | It doesn't show this model's results, so the old README image is gone |
+| Data not in the repo; paths are `r"train dataset"` and `F:\CurrentWork\...` | Notebook won't run as cloned |
+| Conv1D on tabular columns | Column order is arbitrary, so the "local patterns" are artificial. Gradient boosting is the usual baseline and isn't compared |
+| Test-set gaps filled with the test set's own mode | Small inconsistency; fit imputers on train |
+| Accuracy and AUC only | Per-class precision and recall aren't reported, so missed approvals vs bad loans is unknown |
+
+## Roadmap
+
+- [ ] Relative paths and a data note
+- [ ] Real validation plots: ROC curve, confusion matrix
+- [ ] Compare against XGBoost / LightGBM and a plain MLP
+- [ ] SHAP explanations for each decision
