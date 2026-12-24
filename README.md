@@ -50,7 +50,7 @@ Point the two `read_csv` calls at your train and test CSVs, and change the outpu
 | Issue | Effect |
 |---|---|
 | The "actual vs predicted" plot is drawn from `np.random` placeholder data (labelled stock prices) | It doesn't show this model's results, so the old README image is gone |
-| Data not in the repo; paths are `r"train dataset"` and `F:\CurrentWork\...` | Notebook won't run as cloned |
+| Data not in the repo | Edit the dataset paths in the notebook before running |
 | Conv1D on tabular columns | Column order is arbitrary, so the "local patterns" are artificial. Gradient boosting is the usual baseline and isn't compared |
 | Test-set gaps filled with the test set's own mode | Small inconsistency; fit imputers on train |
 | Accuracy and AUC only | Per-class precision and recall aren't reported, so missed approvals vs bad loans is unknown |
